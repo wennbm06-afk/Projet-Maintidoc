@@ -1,0 +1,8 @@
+# Base vectorielle Qdrant (utilisée plus tard pour l'index)
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.12.5
+    ports:
+      - "6333:6333"
+    volumes:
+      - ./qdrant_storage:/qdrant/storage

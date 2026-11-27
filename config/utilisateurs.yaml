@@ -1,0 +1,8 @@
+# Utilisateurs fictifs (aucun secret ici)
+utilisateurs:
+  tech_voiture:
+    nom: Wenn
+    groupes: [famille_1]
+  tech_moto:
+    nom: Yahya
+    groupes: [famille_2]
