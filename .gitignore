@@ -1,7 +1,28 @@
+# Secrets (jamais dans le dépôt)
 .env
-.venv/
+.env.*
+!.env.example
+*.key
+*.pem
+secrets/
+config/secrets*
+
+# Python
 __pycache__/
 *.pyc
+.venv/
+venv/
 .pytest_cache/
-qdrant_storage/
+
+# Données générées (reconstruites par scripts/ingest.py)
 data/
+qdrant_storage/
+
+# Manuels constructeurs (non redistribués) et archives
+*_OM_*.pdf
+*Owners_Manual*.pdf
+*.zip
+
+# Système
+.DS_Store
+Thumbs.db

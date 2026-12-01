@@ -1,0 +1,11 @@
+source_id,titre,auteur_ou_organisation,type,date_publication,url,themes,consulte_le,verifie_par
+S1,BGE M3-Embedding: Multi-Lingual Multi-Functionality Multi-Granularity Text Embeddings Through Self-Knowledge Distillation,"Chen, Xiao, Zhang, Luo, Lian, Liu (BAAI)",article scientifique,2024-02,https://arxiv.org/abs/2402.03216,recherche hybride ; recherche multimodale,à compléter,à compléter
+S2,Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods,"Cormack, Clarke, Büttcher (SIGIR)",article scientifique (texte fondateur),2009-07,https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf,recherche hybride,à compléter,à compléter
+S3,Filtering (documentation Qdrant),Qdrant,documentation,2025,https://qdrant.tech/documentation/concepts/filtering/,métadonnées et contrôle d'accès,à compléter,à compléter
+S4,Hybrid Queries (documentation Qdrant),Qdrant,documentation,2025,https://qdrant.tech/documentation/concepts/hybrid-queries/,recherche hybride,à compléter,à compléter
+S5,Introducing Contextual Retrieval,Anthropic,rapport technique,2024-09,https://www.anthropic.com/news/contextual-retrieval,découpage ; recherche hybride,à compléter,à compléter
+S6,ColPali: Efficient Document Retrieval with Vision Language Models,"Faysse, Sibille, Wu, Omrani, Viaud, Hudelot, Colombo",article scientifique,2024-07,https://arxiv.org/abs/2407.01449,recherche multimodale,à compléter,à compléter
+S7,RAGAS: Automated Evaluation of Retrieval Augmented Generation,"Es, James, Espinosa-Anke, Schockaert",article scientifique,2023-09,https://arxiv.org/abs/2309.15217,évaluation,à compléter,à compléter
+S8,Design and develop a RAG solution: chunking phase,Microsoft (Azure Architecture Center),documentation,2024,https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-chunking-phase,découpage,à compléter,à compléter
+S9,LLM01:2025 Prompt Injection,OWASP GenAI Security Project,documentation,2024-11,https://genai.owasp.org/llmrisk/llm01-prompt-injection/,métadonnées et contrôle d'accès,à compléter,à compléter
+S10,Page.find_tables (documentation PyMuPDF),Artifex,documentation,2025,https://pymupdf.readthedocs.io/en/latest/page.html#Page.find_tables,découpage,à compléter,à compléter
