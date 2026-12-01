@@ -1,4 +1,8 @@
-"""Chargement des utilisateurs fictifs depuis config/utilisateurs.yaml."""
+"""Chargement des utilisateurs fictifs depuis config/utilisateurs.yaml.
+
+Le fichier est relu à chaque appel : une modification de la configuration est
+prise en compte sans redémarrer l'API (le fichier est minuscule).
+"""
 from pathlib import Path
 
 import yaml
@@ -8,7 +12,7 @@ CONFIG = Path(__file__).resolve().parents[2] / "config" / "utilisateurs.yaml"
 
 
 def charger_utilisateurs() -> dict:
-    """Renvoie {identifiant: {"nom": ..., "groupes": [...]}}."""
+    """Renvoie {identifiant: {"nom": ..., "famille": ..., "groupes": [...]}}."""
     with open(CONFIG, encoding="utf-8") as f:
         return yaml.safe_load(f)["utilisateurs"]
 

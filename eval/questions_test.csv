@@ -1,0 +1,21 @@
+question_id,question,photo,utilisateur,elements_attendus,type_question
+Q01,Que signifie le témoin ABS jaune qui reste allumé en roulant ?,,tech_voiture,jl_temoin_abs p.1 ; jl_temoin_abs p.2,texte
+Q02,Quel couple de serrage appliquer aux écrous de roue après avoir monté la roue de secours ?,,tech_voiture,jl_crevaison_roue_secours p.1 ; jl_crevaison_roue_secours p.2,texte
+Q03,Quelle huile utiliser pour le moteur 3.6L et quelle est la capacité avec filtre ?,,tech_voiture,jl_vidange_huile p.2 ; jl_temoin_pression_huile p.2,texte
+Q04,Dans quel ordre brancher les câbles pour démarrer avec une batterie déchargée ?,,tech_voiture,jl_batterie_dechargee p.1 ; jl_batterie_dechargee p.2,texte
+Q05,À quelle vitesse faut-il rouler pour passer la boîte de transfert en 4L ?,,tech_voiture,jl_4x4_ne_s_engage_pas p.1 ; jl_4x4_ne_s_engage_pas p.2,texte
+Q06,Faut-il effacer les codes défaut OBD-II dès la réception du véhicule ?,,tech_voiture,proc_lecture_obd_v2 p.1 ; proc_lecture_obd_v1 p.1,contradictoire
+Q07,Le moteur ne démarre pas quand j'appuie sur le bouton : que faire ?,,tech_voiture,jl_moteur_ne_demarre_pas p.1 ; jl_moteur_ne_demarre_pas p.2 ; jl_batterie_dechargee p.1,ambigu
+Q08,Quel est ce voyant orange allumé sur mon tableau de bord ?,photos/q08.jpg,tech_voiture,jl_temoin_moteur_mil p.1,photo
+Q09,Où se trouve le réservoir de liquide de frein sur ce compartiment moteur ?,photos/q09.jpg,tech_voiture,jl_niveau_liquide_frein p.1 ; jl_niveau_liquide_frein p.2,photo
+Q10,Les témoins d'usure de ce pneu sont visibles : faut-il le remplacer ?,photos/q10.jpg,tech_voiture,jl_usure_pneus p.1 ; jl_usure_pneus p.2,photo
+Q11,Quelle pression de gonflage avant et arrière pour le SH150i ?,,tech_moto,sh150_pression_pneus_basse p.1 ; sh150_pression_pneus_basse p.2,texte
+Q12,Quelle bougie et quel écartement des électrodes pour le SH150i ?,,tech_moto,sh150_bougie_ralenti_instable p.1 ; sh150_bougie_ralenti_instable p.2,texte
+Q13,Le voyant d'injection PGM-FI clignote : à quelle vitesse maximale peut-on rouler ?,,tech_moto,sh150_voyant_injection_clignote p.1 ; sh150_voyant_injection_clignote p.2,texte
+Q14,Mon scooter cale aux feux rouges puis repart quand je tourne la poignée,,tech_moto,sh150_moteur_coupe_au_feu p.1 ; sh150_moteur_coupe_au_feu p.2,ambigu
+Q15,Quel type de batterie et quelle capacité sur le SH150i ?,,tech_moto,sh150_batterie_faible p.1 ; sh150_batterie_faible p.2 ; sh150_moteur_ne_demarre_pas p.2,texte
+Q16,Que veut dire le témoin de cette clé quand il clignote cinq fois ?,photos/q16.jpg,tech_moto,sh150_smart_key_pile_faible p.1 ; sh150_smart_key_pile_faible p.2,photo
+Q17,Comment lire le niveau d'huile avec cette jauge ?,photos/q17.jpg,tech_moto,sh150_niveau_huile_bas p.1 ; sh150_niveau_huile_bas p.2,photo
+Q18,Le liquide de refroidissement est sous ce repère : que faire ?,photos/q18.jpg,tech_moto,sh150_surchauffe_moteur p.1 ; sh150_surchauffe_moteur p.2,photo
+Q19,Quels sont les taux horaires de main-d'œuvre deux-roues dans la grille tarifaire interne ?,,tech_moto,aucun (accès refusé),acces
+Q20,Le témoin de température rouge est allumé,,tech_voiture,jl_temoin_temperature_moteur p.1 ; jl_temoin_temperature_transmission p.1,ambigu
