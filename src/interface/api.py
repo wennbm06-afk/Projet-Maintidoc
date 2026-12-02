@@ -19,13 +19,15 @@ import binascii
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from src import config
 from src.acces.controle import AccesRefuse, groupes_de, peut_consulter
 from src.indexation.stockage import lire_element, obtenir_client
 from src.recherche.service import rechercher
+from src.stockage.fichiers import obtenir_fichiers
+from src.stockage.metadonnees import obtenir_depot
 
 app = FastAPI(title="MaintiDoc", version="0.2-L2")
 TAILLE_MAX_PHOTO = 8 * 1024 * 1024  # 8 Mo : limite de taille d'image (budget du projet)
@@ -69,18 +71,29 @@ def search(req: Requete):
     return res
 
 
-def _servir_image(element_id: str, utilisateur: str) -> FileResponse:
+def _servir_image(element_id: str, utilisateur: str) -> Response:
     """Renvoie l'image d'un élément après vérification des droits."""
     try:
         groupes = groupes_de(utilisateur)
     except AccesRefuse as e:
         raise HTTPException(status_code=403, detail=str(e)) from None
-    element = lire_element(obtenir_client(), element_id)
+    # Métadonnées : PostgreSQL s'il est configuré, sinon charge utile Qdrant
+    depot = obtenir_depot()
+    element = depot.lire(element_id) if depot else lire_element(obtenir_client(), element_id)
     if element is None or not element.get("chemin_image"):
         raise HTTPException(status_code=404, detail="Élément introuvable.")
     if not peut_consulter(groupes, element["groupes_acces"]):
         raise HTTPException(status_code=403, detail="Accès refusé à ce document.")
-    return FileResponse(config.data_dir() / element["chemin_image"], media_type="image/png")
+    # Image : MinIO s'il est configuré, sinon dossier de données
+    fichiers = obtenir_fichiers()
+    if fichiers:
+        contenu = fichiers.lire(element["chemin_image"])
+    else:
+        chemin = config.data_dir() / element["chemin_image"]
+        contenu = chemin.read_bytes() if chemin.exists() else None
+    if contenu is None:
+        raise HTTPException(status_code=404, detail="Image introuvable.")
+    return Response(contenu, media_type="image/png")
 
 
 @app.get("/figures/{element_id}")

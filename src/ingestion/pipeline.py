@@ -11,6 +11,8 @@ from pathlib import Path
 from src.indexation.indexer import indexer
 from src.ingestion.extraction import extraire_document
 from src.ingestion.inventaire import lire_inventaire
+from src.stockage.fichiers import obtenir_fichiers
+from src.stockage.metadonnees import obtenir_depot
 
 
 def ingerer(corpus_dir: str | Path, dossier_donnees: str | Path, client, encodeurs,
@@ -44,6 +46,14 @@ def ingerer(corpus_dir: str | Path, dossier_donnees: str | Path, client, encodeu
 
     # 2) Indexation (BGE-M3 + CLIP -> Qdrant)
     stats = indexer(elements, encodeurs, client, dossier_donnees)
+
+    # 3) Métadonnées dans PostgreSQL et images dans MinIO, s'ils sont configurés
+    depot, fichiers = obtenir_depot(), obtenir_fichiers()
+    if depot:
+        depot.remplacer(elements)
+        stats["postgres_lignes"] = depot.compter()
+    if fichiers:
+        stats["minio_images"] = fichiers.envoyer(elements, dossier_donnees)
 
     with open(dossier_donnees / "elements.jsonl", "w", encoding="utf-8") as f:
         for e in elements:
