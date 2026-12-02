@@ -3,7 +3,8 @@
 Lancement : uvicorn src.interface.api:app --reload    (doc : http://127.0.0.1:8000/docs)
 
 Routes :
-- POST /search                      : recherche multimodale filtrée par groupe ;
+- POST /search                      : RAG complet (tokenisation, vectorisation,
+                                      consultation Qdrant filtrée, fusion, réponse citée) ;
 - GET  /pages/{document_id}/{page}  : image d'une page, si l'utilisateur y a droit ;
 - GET  /figures/{element_id}        : image d'une figure (ou d'une page), idem ;
 - GET  /health                      : l'API répond.
@@ -57,8 +58,11 @@ def search(req: Requete):
         if len(photo) > TAILLE_MAX_PHOTO:
             raise HTTPException(status_code=413, detail="Photo trop lourde (8 Mo maximum).")
 
-    res = rechercher(req.question, req.utilisateur, photo=photo,
-                     config_recherche=req.configuration, k=req.k)
+    try:
+        res = rechercher(req.question, req.utilisateur, photo=photo,
+                         config_recherche=req.configuration, k=req.k)
+    except ValueError as e:  # requête invalide (ex. question faite seulement d'espaces)
+        raise HTTPException(status_code=422, detail=str(e)) from None
     if res["statut"] == "refuse":
         # Utilisateur inconnu -> accès refusé, aucune recherche n'a été lancée
         raise HTTPException(status_code=403, detail=res["reponse"])

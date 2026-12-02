@@ -64,10 +64,36 @@ if st.button("Rechercher", type="primary") and question:
             st.error(f"Accès refusé ou erreur ({r.status_code}) : {r.json().get('detail')}")
         else:
             res = r.json()
+            # Réponse extractive : phrases des sources, chacune avec sa citation
+            st.subheader("Réponse")
             st.success(res["reponse"])
+            for avertissement in res.get("avertissements", []):
+                st.warning(avertissement)
             st.caption(f"Groupes appliqués au filtre : {', '.join(res['groupes'])} · "
                        f"configuration : {res['configuration']}"
                        f"{' · photo utilisée' if res['photo_utilisee'] else ''}")
+
+            # Les étapes du RAG, telles que l'API les a exécutées
+            etapes = res.get("etapes", {})
+            with st.expander("Comment le RAG a répondu (étapes)"):
+                tok = etapes.get("3_tokenisation", {})
+                st.markdown(f"**1. Requête** : « {res['question']} »")
+                st.markdown(f"**2. Droits** : groupes {etapes.get('2_droits', {}).get('groupes')} "
+                            f"→ filtre Qdrant `{etapes.get('2_droits', {}).get('filtre_qdrant')}`")
+                st.markdown(f"**3. Tokenisation** ({tok.get('tokeniseur')}, {tok.get('nb_tokens')} tokens) : "
+                            f"`{' | '.join(tok.get('tokens', []))}`")
+                st.markdown("**4. Vectorisation** (un vecteur par source)")
+                st.table([{"source": s, **v} for s, v in etapes.get("4_vectorisation", {}).items()])
+                st.markdown("**5. Consultation de Qdrant** (recherches filtrées)")
+                st.table([{"source": s, **v} for s, v in etapes.get("5_consultation", {}).items()])
+                fusion = etapes.get("6_fusion", {})
+                st.markdown(f"**6. Fusion** : {fusion.get('methode')} — {fusion.get('elements_uniques')} "
+                            f"éléments uniques, {fusion.get('retenus')} retenus")
+                st.markdown("**7. Réponse** : phrases extraites des sources (score cosinus)")
+                st.table(etapes.get("7_reponse", {}).get("phrases", []))
+                st.caption(f"Durées (ms) : {etapes.get('durees_ms')}")
+
+            st.subheader("Sources (5 meilleurs éléments)")
             for item in res["resultats"]:
                 with st.container(border=True):
                     gauche, droite = st.columns([1, 3])

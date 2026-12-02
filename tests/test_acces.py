@@ -19,7 +19,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from src.interface.api import app
-from src.recherche import service
+from src.recherche import recuperation
 from src.recherche.fusion import rrf
 
 client = TestClient(app)
@@ -95,13 +95,13 @@ def test_controle_positif_le_responsable_trouve_le_document(utilisateur, questio
 def test_le_filtre_est_applique_par_qdrant_avant_la_recherche(monkeypatch):
     """Chaque requête Qdrant reçoit le filtre des groupes de l'utilisateur."""
     vus = []
-    original = service._chercher
+    original = recuperation._chercher
 
-    def espion(cli, collection, vecteur, filtre, limite):
+    def espion(cli, collection, vecteur, filtre, limite, vecteur_qdrant=None):
         vus.append(filtre)
-        return original(cli, collection, vecteur, filtre, limite)
+        return original(cli, collection, vecteur, filtre, limite, vecteur_qdrant)
 
-    monkeypatch.setattr(service, "_chercher", espion)
+    monkeypatch.setattr(recuperation, "_chercher", espion)
     chercher("témoin ABS", "tech_moto")
     assert vus, "aucune requête Qdrant n'a été lancée"
     for filtre in vus:

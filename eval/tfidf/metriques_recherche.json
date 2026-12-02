@@ -1,0 +1,18 @@
+{
+  "texte_seul": {
+    "questions_evaluees": 19,
+    "recall_at_5": 1.0,
+    "mrr_at_10": 0.892,
+    "recall_at_5_questions_photo": 1.0,
+    "fuites": 0,
+    "duree_moyenne_s": 0.47
+  },
+  "texte_image": {
+    "questions_evaluees": 19,
+    "recall_at_5": 0.947,
+    "mrr_at_10": 0.882,
+    "recall_at_5_questions_photo": 0.833,
+    "fuites": 0,
+    "duree_moyenne_s": 0.11
+  }
+}

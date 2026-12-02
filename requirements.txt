@@ -19,6 +19,10 @@ rapidocr-onnxruntime==1.2.3
 onnxruntime==1.32.0
 opencv-python-headless==5.1.0.95
 
+# Vectorisation TF-IDF (mode tfidf, sans téléchargement)
+scikit-learn==1.9.1
+joblib==1.6.0
+
 # Embeddings (BGE-M3, CLIP) - torch CPU
 torch==2.6.0
 torchvision==0.21.0

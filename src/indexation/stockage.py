@@ -50,14 +50,29 @@ def obtenir_client() -> QdrantClient:
     return QdrantClient(path=chemin or str(config.data_dir() / "qdrant_local"))
 
 
+VECTEUR_IMAGE = "image"      # vecteur visuel de la figure / page (CLIP ou descripteur)
+VECTEUR_LEGENDE = "legende"  # vecteur texte de sa légende (ou du texte de la page)
+
+
 def creer_collections(client: QdrantClient, index: str, dim_texte: int, dim_image: int) -> None:
-    """(Re)crée les deux collections d'un index, vides, en distance cosinus."""
-    for modalite, dim in (("texte", dim_texte), ("images", dim_image)):
+    """(Re)crée les deux collections d'un index, vides, en distance cosinus.
+
+    - <index>_texte  : un vecteur par passage ou tableau ;
+    - <index>_images : deux vecteurs NOMMÉS par figure ou page, « image »
+      (contenu visuel) et « legende » (texte associé). La question peut ainsi
+      retrouver une figure par son image (CLIP) ou par sa légende.
+    """
+    cosinus = models.Distance.COSINE
+    configurations = {
+        "texte": models.VectorParams(size=dim_texte, distance=cosinus),
+        "images": {VECTEUR_IMAGE: models.VectorParams(size=dim_image, distance=cosinus),
+                   VECTEUR_LEGENDE: models.VectorParams(size=dim_texte, distance=cosinus)},
+    }
+    for modalite, vecteurs in configurations.items():
         nom = nom_collection(index, modalite)
         if client.collection_exists(nom):
             client.delete_collection(nom)
-        client.create_collection(nom, vectors_config=models.VectorParams(
-            size=dim, distance=models.Distance.COSINE))
+        client.create_collection(nom, vectors_config=vecteurs)
         try:
             # Index de charge utile : accélère le filtre par groupe (mode serveur)
             client.create_payload_index(nom, "groupes_acces", models.PayloadSchemaType.KEYWORD)
@@ -66,12 +81,20 @@ def creer_collections(client: QdrantClient, index: str, dim_texte: int, dim_imag
 
 
 def ecrire(client: QdrantClient, collection: str, elements: list[dict], vecteurs) -> None:
-    """Insère des éléments et leurs vecteurs ; la charge utile = métadonnées."""
+    """Insère des éléments et leurs vecteurs ; la charge utile = métadonnées.
+
+    `vecteurs` est soit un tableau (un vecteur par élément), soit un
+    dictionnaire {nom du vecteur: tableau} pour les vecteurs nommés.
+    """
     points = []
-    for element, vecteur in zip(elements, vecteurs):
+    for i, element in enumerate(elements):
+        if isinstance(vecteurs, dict):
+            vecteur = {nom: [float(x) for x in v[i]] for nom, v in vecteurs.items()}
+        else:
+            vecteur = [float(x) for x in vecteurs[i]]
         charge = {k: v for k, v in element.items() if k != "texte_indexe"}
         points.append(models.PointStruct(id=point_id(element["element_id"]),
-                                         vector=[float(x) for x in vecteur], payload=charge))
+                                         vector=vecteur, payload=charge))
     client.upsert(collection, points=points)
 
 
