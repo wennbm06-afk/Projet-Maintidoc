@@ -16,6 +16,8 @@ os.environ["MAINTIDOC_ENCODEURS"] = "hachage"
 os.environ["QDRANT_PATH"] = ":memory:"
 # Vide mais présente : load_dotenv() ne la remplacera pas par celle d'un .env local
 os.environ["QDRANT_URL"] = ""
+os.environ["POSTGRES_HOST"] = ""   # tests sans Docker : repli sur Qdrant et le disque
+os.environ["MINIO_ENDPOINT"] = ""
 
 from src import config  # noqa: E402
 from src.indexation import stockage  # noqa: E402
