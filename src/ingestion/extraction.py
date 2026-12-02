@@ -12,7 +12,10 @@ Pour chaque page, on produit quatre types d'éléments (champ `type_element`) :
               images intégrées) et à l'affichage contrôlé d'une page.
 
 Chaque élément reçoit les métadonnées de l'inventaire (document_id, version,
-page, element_id, type_element, equipement_id, famille, groupes d'accès…).
+page, element_id, type_element, equipement_id, famille, groupes d'accès…),
+un champ `texte` (affiché à l'utilisateur) et un champ `texte_indexe` (texte
+vectorisé : en-tête de contexte + contenu ; pour une figure, sa légende ;
+pour une page, son texte ou son OCR).
 """
 from pathlib import Path
 
@@ -123,18 +126,25 @@ def extraire_document(doc: dict, dossier_sortie: str | Path, moteur_ocr: str | N
     for index_page, page in enumerate(pdf):
         num = index_page + 1
 
-        # 1) Rendu de la page entière (recherche visuelle + affichage contrôlé)
-        chemin_page = f"pages/{doc_id}_p{num}.png"
-        page.get_pixmap(dpi=DPI_PAGE).save(dossier_sortie / chemin_page)
-        ajouter("page", num, 0, chemin_image=chemin_page,
-                texte=f"Page {num} de « {doc['titre']} »", ocr=False)
-
         scannee = doc["format"] == "pdf_scanne" or not page.get_text().strip()
+        texte_ocr = ""
         if scannee:
-            # 2a) Page scannée : pas de couche texte -> OCR du rendu haute résolution
+            # Page scannée : pas de couche texte -> OCR du rendu haute résolution
             pix = page.get_pixmap(dpi=DPI_OCR)
             image = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
             texte_ocr = ocr_image(image, moteur_ocr)
+
+        # 1) Rendu de la page entière (recherche visuelle + affichage contrôlé).
+        #    Son vecteur « légende » est calculé sur le texte de la page (ou l'OCR).
+        chemin_page = f"pages/{doc_id}_p{num}.png"
+        page.get_pixmap(dpi=DPI_PAGE).save(dossier_sortie / chemin_page)
+        texte_page = texte_ocr or page.get_text()
+        ajouter("page", num, 0, chemin_image=chemin_page,
+                texte=f"Page {num} de « {doc['titre']} »",
+                texte_indexe=f"{entete}\n{texte_page[:1500]}", ocr=scannee)
+
+        if scannee:
+            # 2a) Passages issus de l'OCR
             for k, morceau in enumerate(couper(texte_ocr)):
                 ajouter("passage", num, k, section="Texte OCR", texte=morceau,
                         texte_indexe=f"{entete}\n{morceau}", ocr=True)
@@ -180,6 +190,7 @@ def extraire_document(doc: dict, dossier_sortie: str | Path, moteur_ocr: str | N
             pix.save(dossier_sortie / chemin_fig)
             legende = _legende_sous(lignes_toutes, rect.y1) or f"Figure de « {doc['titre']} »"
             ajouter("figure", num, k, chemin_image=chemin_fig, texte=legende,
+                    texte_indexe=f"{entete}\n{legende}",
                     bbox=[round(v, 1) for v in rect], ocr=False)
     pdf.close()
     return elements

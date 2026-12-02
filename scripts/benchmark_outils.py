@@ -1,30 +1,36 @@
 """Benchmarking des outils non fixés par le cahier des charges (consigne 2).
 
-Deux composants, au moins deux options chacun, mêmes données, même machine,
-quatre critères (qualité, temps, mémoire, licence) :
+Mêmes données, même machine, quatre critères (qualité, temps, mémoire, licence).
 
-1. OCR local
-   - options : EasyOCR, RapidOCR ;
+1. OCR local - EasyOCR contre RapidOCR
    - données : la page scannée du corpus (bulletin_technique_piege_scan,
      transcription de référence dans eval/ocr_reference/) + 4 pages à couche
      texte rendues en image (référence = texte natif du PDF) ;
-   - qualité : CER (taux d'erreur caractère, distance d'édition / longueur),
-     plus bas = meilleur.
-2. Encodeur texte-image (recherche d'une figure par une question en français)
-   - options : CLIP ViT-B/32 avec encodeur de texte multilingue
-     (clip-ViT-B-32-multilingual-v1) ; CLIP ViT-B/32 d'origine (texte anglais) ;
-   - données : les 40 figures du corpus ; requête = description française de
-     la figure tirée de sa légende (« témoin ABS (jaune) », « bouton Start »…) ;
-   - qualité : nombre de figures attendues retrouvées dans le top 5 sur 40.
+   - qualité : CER (taux d'erreur caractère = distance d'édition / longueur),
+     plus bas = meilleur, sur la page scannée et en moyenne sur les 5 pages.
 
-Chaque option tourne dans un sous-processus séparé pour mesurer sa mémoire
-(RSS maximale) sans être faussée par les modèles déjà chargés.
+2. Recherche de figures - familles d'encodeurs (src/indexation/encodeurs/)
+   - `reels`   : CLIP ViT-B/32 + encodeur de texte multilingue (si installé) ;
+   - `tfidf`   : légende TF-IDF (question) + descripteur visuel (photo) ;
+   - `hachage` : sac de mots haché + vignette 16 x 16 (référence basse) ;
+   - données : les 40 figures du corpus (index principal) ;
+   - tâche A, question -> figure : requête = description française de la
+     figure tirée de sa légende (« témoin ABS (jaune) », « bouton Start »…) ;
+   - tâche B, photo -> figure : chaque figure dégradée comme une photo
+     (recadrage, rotation, flou, scripts/preparer_photos_eval.py) ;
+   - qualité : figures attendues retrouvées dans le top 5 (sur 40).
 
-Usage : python scripts/benchmark_outils.py     -> eval/benchmark_outils.csv
+Chaque option tourne dans un sous-processus pour mesurer sa mémoire (RSS
+maximale) sans être faussée par les autres. Une option impossible à lancer
+sur ce poste (modèle non téléchargé) est notée « non mesurée », jamais inventée.
+
+Prérequis : scripts/ingest.py déjà lancé (figures et vocabulaire dans data/).
+Usage : python scripts/benchmark_outils.py   -> eval/benchmark_outils.csv
 """
 import argparse
 import csv
 import json
+import os
 import re
 import subprocess
 import sys
@@ -38,12 +44,10 @@ sys.path.insert(0, str(RACINE))
 
 PAGES_OCR_NATIVES = [("jl_temoin_abs", 2), ("sh150_pression_pneus_basse", 2),
                      ("interne_grille_tarifaire", 1), ("proc_lecture_obd_v2", 1)]
-OPTIONS = {
-    "ocr": {"easyocr": "Apache-2.0", "rapidocr": "Apache-2.0"},
-    "clip": {
-        "clip-ViT-B-32-multilingual-v1": "MIT (CLIP) + Apache-2.0 (encodeur texte)",
-        "clip-ViT-B-32": "MIT",
-    },
+LICENCES = {
+    "easyocr": "Apache-2.0", "rapidocr": "Apache-2.0",
+    "reels": "MIT (CLIP) + Apache-2.0 (encodeur texte multilingue)",
+    "tfidf": "BSD-3 (scikit-learn), code de l'équipe", "hachage": "code de l'équipe",
 }
 
 
@@ -72,7 +76,7 @@ class MemoireMax:
 
 
 def normaliser(t: str) -> str:
-    """Minuscules, espaces simplifiés (on compare le contenu, pas la mise en page)."""
+    """Minuscules, espaces simplifiés : on compare le contenu, pas la mise en page."""
     t = unicodedata.normalize("NFC", t).lower()
     return re.sub(r"\s+", " ", t).strip()
 
@@ -105,7 +109,7 @@ def executer_ocr(moteur: str, corpus: Path) -> dict:
         return page, Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
 
     jeux = []
-    page, image = rendu("bulletin_technique_piege_scan", 1)
+    _, image = rendu("bulletin_technique_piege_scan", 1)
     jeux.append(("bulletin_technique_piege_scan p.1 (scan)", image,
                  (RACINE / "eval/ocr_reference/bulletin_technique_piege_scan_p1.txt").read_text("utf-8")))
     for doc_id, num in PAGES_OCR_NATIVES:
@@ -120,7 +124,8 @@ def executer_ocr(moteur: str, corpus: Path) -> dict:
             t0 = time.perf_counter()
             texte = ocr_image(image, moteur)
             details.append({"page": nom, "cer": round(cer(reference, texte), 3),
-                            "duree_s": round(time.perf_counter() - t0, 1)})
+                            "duree_s": round(time.perf_counter() - t0, 1),
+                            "debut_lu": texte[:120]})
         total = time.perf_counter() - debut
     return {"details": details, "duree_totale_s": round(total, 1),
             "cer_scan": details[0]["cer"],
@@ -128,10 +133,15 @@ def executer_ocr(moteur: str, corpus: Path) -> dict:
             "memoire_max_go": round(mem.max / 1024**3, 2)}
 
 
-def executer_clip(modele_texte: str, donnees: Path) -> dict:
+def executer_vision(famille: str, donnees: Path) -> dict:
+    """Tâches A (question -> figure) et B (photo -> figure) pour une famille d'encodeurs."""
     import numpy as np  # noqa: PLC0415
     from PIL import Image  # noqa: PLC0415
-    from sentence_transformers import SentenceTransformer  # noqa: PLC0415
+
+    os.environ["DATA_DIR"] = str(donnees)  # le TF-IDF relit son vocabulaire ici
+    os.environ["HF_HUB_OFFLINE"] = "1"     # CLIP : cache local seulement, jamais de téléchargement
+    from scripts.preparer_photos_eval import simuler_photo  # noqa: PLC0415
+    from src.indexation.encodeurs import obtenir_encodeurs  # noqa: PLC0415
 
     figures = [json.loads(l) for l in open(donnees / "elements.jsonl", encoding="utf-8")]
     figures = [e for e in figures if e["type_element"] == "figure" and e["index"] == "principal"]
@@ -140,33 +150,41 @@ def executer_clip(modele_texte: str, donnees: Path) -> dict:
         # « Figure 1 : photo réelle : témoin ABS (jaune) (Jeep Wrangler…) » -> « témoin ABS (jaune) »
         m = re.search(r"photo réelle\s*:\s*(.+?)\s*\((?:Jeep|Honda)", e["texte"])
         requetes.append(m.group(1) if m else e["titre"])
+    images = [Image.open(donnees / e["chemin_image"]).convert("RGB") for e in figures]
+    photos = [simuler_photo(im, graine=2000 + i) for i, im in enumerate(images)]
+
+    def top5(matrice):
+        rangs = [int(np.where(np.argsort(-matrice[i]) == i)[0][0]) + 1 for i in range(len(figures))]
+        return sum(r <= 5 for r in rangs), sum(r == 1 for r in rangs)
 
     with MemoireMax() as mem:
         debut = time.perf_counter()
-        modele_image = SentenceTransformer("clip-ViT-B-32", device="cpu")
-        modele_txt = modele_image if modele_texte == "clip-ViT-B-32" else \
-            SentenceTransformer(f"sentence-transformers/{modele_texte}", device="cpu")
-        v_img = modele_image.encode([Image.open(donnees / e["chemin_image"]).convert("RGB")
-                                     for e in figures], normalize_embeddings=True)
-        v_txt = modele_txt.encode(requetes, normalize_embeddings=True)
+        enc = obtenir_encodeurs(famille)
+        v_images = enc.images(images)
+        if enc.texte_vers_image:  # CLIP : la question est projetée dans l'espace des images
+            matrice_a = enc.textes_vers_images(requetes) @ v_images.T
+        else:                     # sinon : la question est comparée aux légendes
+            legendes = [e["texte_indexe"] if "texte_indexe" in e else e["texte"] for e in figures]
+            matrice_a = enc.textes(requetes) @ enc.textes(legendes).T
+        matrice_b = enc.images(photos) @ v_images.T
         duree = time.perf_counter() - debut
-    rangs = []
-    for i in range(len(figures)):
-        ordre = np.argsort(-(v_img @ v_txt[i]))
-        rangs.append(int(np.where(ordre == i)[0][0]) + 1)
-    return {"figures": len(figures), "top5": sum(r <= 5 for r in rangs),
-            "top1": sum(r == 1 for r in rangs), "duree_totale_s": round(duree, 1),
-            "memoire_max_go": round(mem.max / 1024**3, 2),
-            "exemples": list(zip(requetes[:5], rangs[:5]))}
+    a5, a1 = top5(matrice_a)
+    b5, b1 = top5(matrice_b)
+    return {"figures": len(figures), "question_top5": a5, "question_top1": a1,
+            "photo_top5": b5, "photo_top1": b1, "duree_totale_s": round(duree, 1),
+            "memoire_max_go": round(mem.max / 1024**3, 2), "exemples": requetes[:5]}
 
 
 # --- Orchestration ------------------------------------------------------------
 
-def lancer(composant: str, option: str, args) -> dict:
-    """Relance ce script en sous-processus pour une seule option."""
+def lancer(composant: str, option: str, args) -> dict | None:
+    """Relance ce script en sous-processus pour une seule option (None si échec)."""
     sortie = subprocess.run([sys.executable, __file__, "--un", composant, option,
                              "--corpus", args.corpus, "--donnees", args.donnees],
-                            capture_output=True, text=True, encoding="utf-8", check=True)
+                            capture_output=True, text=True, encoding="utf-8")
+    if sortie.returncode != 0:
+        print(f"[{composant}/{option}] non mesuré : {sortie.stderr.strip().splitlines()[-1]}")
+        return None
     return json.loads(sortie.stdout.strip().splitlines()[-1])
 
 
@@ -177,37 +195,48 @@ def main():
     p.add_argument("--un", nargs=2, metavar=("COMPOSANT", "OPTION"), help=argparse.SUPPRESS)
     p.add_argument("--corpus", default=str(config.corpus_dir()))
     p.add_argument("--donnees", default=str(config.data_dir()))
+    p.add_argument("--vision", nargs="*", default=["reels", "tfidf", "hachage"],
+                   help="familles d'encodeurs comparées pour les figures")
     args = p.parse_args()
 
     if args.un:  # exécution d'une seule option (sous-processus)
         composant, option = args.un
         res = executer_ocr(option, Path(args.corpus)) if composant == "ocr" \
-            else executer_clip(option, Path(args.donnees))
+            else executer_vision(option, Path(args.donnees))
         print(json.dumps(res, ensure_ascii=False))
         return
 
     lignes, bruts = [], {}
-    for option in OPTIONS["ocr"]:
-        r = lancer("ocr", option, args)
-        bruts[f"ocr/{option}"] = r
-        lignes.append({"composant": "OCR", "option": option,
-                       "qualite": f"CER scan {r['cer_scan']:.1%} ; CER moyen 5 pages {r['cer_moyen']:.1%}",
-                       "temps": f"{r['duree_totale_s']} s pour 5 pages (chargement compris)",
-                       "memoire": f"{r['memoire_max_go']} Go", "licence": OPTIONS["ocr"][option]})
-    for option in OPTIONS["clip"]:
-        r = lancer("clip", option, args)
-        bruts[f"clip/{option}"] = r
-        lignes.append({"composant": "Encodeur texte-image", "option": option,
-                       "qualite": f"{r['top5']} figures attendues retrouvées sur {r['figures']} (top 5) ; "
-                                  f"{r['top1']} au rang 1",
-                       "temps": f"{r['duree_totale_s']} s pour {r['figures']} figures + requêtes",
-                       "memoire": f"{r['memoire_max_go']} Go", "licence": OPTIONS["clip"][option]})
+    for option in ("easyocr", "rapidocr"):
+        r = bruts[f"ocr/{option}"] = lancer("ocr", option, args)
+        lignes.append({"composant": "OCR", "option": option, "licence": LICENCES[option],
+                       **({"qualite": f"CER scan {r['cer_scan']:.1%} ; CER moyen 5 pages {r['cer_moyen']:.1%}",
+                           "temps": f"{r['duree_totale_s']} s pour 5 pages (chargement compris)",
+                           "memoire": f"{r['memoire_max_go']} Go"} if r else
+                          {"qualite": "non mesuré", "temps": "", "memoire": ""})})
+    for option in args.vision:
+        r = bruts[f"vision/{option}"] = lancer("vision", option, args)
+        lignes.append({"composant": "Recherche de figures", "option": option,
+                       "licence": LICENCES[option],
+                       **({"qualite": f"question -> figure : {r['question_top5']}/{r['figures']} top 5 "
+                                      f"({r['question_top1']} au rang 1) ; photo -> figure : "
+                                      f"{r['photo_top5']}/{r['figures']} top 5 ({r['photo_top1']} au rang 1)",
+                           "temps": f"{r['duree_totale_s']} s (chargement + {r['figures']} figures)",
+                           "memoire": f"{r['memoire_max_go']} Go"} if r else
+                          {"qualite": "non mesuré sur ce poste (modèles non téléchargés)",
+                           "temps": "", "memoire": ""})})
 
-    # Décision : meilleure qualité (CER le plus bas / plus de figures retrouvées)
-    meilleur_ocr = min(OPTIONS["ocr"], key=lambda o: bruts[f"ocr/{o}"]["cer_moyen"])
-    meilleur_clip = max(OPTIONS["clip"], key=lambda o: bruts[f"clip/{o}"]["top5"])
+    # Décision : meilleure qualité mesurée (CER le plus bas ; plus de figures retrouvées)
+    ocr = {o: bruts[f"ocr/{o}"] for o in ("easyocr", "rapidocr") if bruts[f"ocr/{o}"]}
+    vision = {o: bruts[f"vision/{o}"] for o in args.vision if bruts[f"vision/{o}"]}
+    meilleur_ocr = min(ocr, key=lambda o: ocr[o]["cer_moyen"]) if ocr else None
+    meilleur_vision = max(vision, key=lambda o: vision[o]["question_top5"] + vision[o]["photo_top5"]) \
+        if vision else None
     for l in lignes:
-        l["decision"] = "Retenu" if l["option"] in (meilleur_ocr, meilleur_clip) else "Écarté"
+        if l["qualite"].startswith("non mesuré"):
+            l["decision"] = "Non évalué (à relancer)"
+        else:
+            l["decision"] = "Retenu" if l["option"] in (meilleur_ocr, meilleur_vision) else "Écarté"
 
     with open(RACINE / "eval" / "benchmark_outils.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["composant", "option", "qualite", "temps", "memoire",

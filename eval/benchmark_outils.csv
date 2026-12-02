@@ -1,0 +1,3 @@
+composant,option,qualite,temps,memoire,licence,decision
+OCR,easyocr,CER scan 13.9% ; CER moyen 5 pages 15.8%,459.1 s pour 5 pages (chargement compris),3.04 Go,Apache-2.0,Retenu
+OCR,rapidocr,CER scan 32.8% ; CER moyen 5 pages 19.6%,90.2 s pour 5 pages (chargement compris),0.88 Go,Apache-2.0,Écarté
