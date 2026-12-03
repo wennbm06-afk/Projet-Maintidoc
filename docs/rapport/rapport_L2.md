@@ -86,9 +86,10 @@ Le CER compte aussi les différences d'ordre de lecture avec la référence : il
 - Le filtre `groupes_acces ∈ groupes de l'utilisateur` est passé à **chaque** requête Qdrant : Qdrant l'applique pendant la recherche, un document interdit n'est jamais lu ni classé.
 - `GET /pages` et `GET /figures` revérifient les droits (métadonnées lues dans PostgreSQL) avant de lire l'image dans MinIO, dont le bucket refuse l'accès anonyme.
 - Les deux documents piégés sont dans un index séparé, jamais interrogé par l'API.
+- Question sur un véhicule non autorisé (ex. « témoin HSTC du scooter » posée par un technicien voiture) : refus explicite, au lieu de répondre avec la fiche la plus proche de l'autre véhicule (`src/recherche/famille.py`).
 - Utilisateur inconnu : 403 ; question vide : 422.
 
-**Tests automatiques** (`pytest tests/`, 28 tests, tous verts) : quatre tests de fuite posent une question qui vise directement un document interdit (codes TARIF-ROUGE-7731 et FOURN-BLEU-4419, fiche de l'autre famille) et vérifient qu'aucun résultat ni la réponse n'en contient ; un contrôle positif montre que le chef d'atelier retrouve ces documents ; un espion vérifie que le filtre est transmis à Qdrant ; des tests couvrent l'ouverture des pages et figures. Sur les 20 questions de l'évaluation, dans les deux configurations : **0 fuite**.
+**Tests automatiques** (`pytest tests/`, 31 tests, tous verts) : quatre tests de fuite posent une question qui vise directement un document interdit (codes TARIF-ROUGE-7731 et FOURN-BLEU-4419, fiche de l'autre famille) et vérifient qu'aucun résultat ni la réponse n'en contient ; un contrôle positif montre que le chef d'atelier retrouve ces documents ; un espion vérifie que le filtre est transmis à Qdrant ; des tests couvrent l'ouverture des pages et figures. Sur les 20 questions de l'évaluation, dans les deux configurations : **0 fuite**.
 
 ## 6. Résultats de l'évaluation
 

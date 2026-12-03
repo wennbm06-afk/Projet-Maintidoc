@@ -24,7 +24,7 @@ from src.recherche.tokenisation import tokeniser_question
 from src.recherche.vectorisation import vectoriser
 
 CHAMPS_RESULTAT = ("element_id", "document_id", "titre", "version", "page", "type_element",
-                   "section", "equipement_id", "usage_test", "ocr", "chemin_image")
+                   "section", "equipement_id", "famille", "usage_test", "ocr", "chemin_image")
 
 
 class Chrono:
