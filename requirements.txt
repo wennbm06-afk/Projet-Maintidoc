@@ -1,0 +1,49 @@
+# Versions figées, testées sous Python 3.13 (Windows, CPU). Installation :
+#   pip install -r requirements.txt
+
+# API et interface
+fastapi==0.115.6
+uvicorn==0.34.0
+streamlit==1.41.1
+pydantic==2.10.4
+python-multipart==0.0.20
+httpx==0.28.1
+python-dotenv==1.0.1
+PyYAML==6.0.2
+markdown==3.7
+
+# Extraction des PDF et OCR
+PyMuPDF==1.24.14
+pillow==11.0.0
+easyocr==1.7.2
+rapidocr-onnxruntime==1.2.3
+onnxruntime==1.32.0
+opencv-python-headless==5.1.0.95
+
+# Vectorisation TF-IDF (mode tfidf, sans téléchargement)
+scikit-learn==1.9.1
+joblib==1.6.0
+
+# Embeddings (BGE-M3, CLIP) - torch CPU
+torch==2.6.0
+torchvision==0.21.0
+sentence-transformers==3.3.1
+transformers==4.47.1
+tokenizers==0.21.4
+huggingface-hub==0.36.2
+numpy==2.5.5
+
+# Base vectorielle (client ; le serveur est lancé par docker-compose.yml)
+qdrant-client==1.12.1
+# grpcio-tools récent impose protobuf 7, incompatible avec streamlit (< 6)
+grpcio==1.68.1
+grpcio-tools==1.68.1
+protobuf==5.29.3
+
+# Métadonnées (PostgreSQL) et fichiers (MinIO)
+psycopg[binary]==3.2.13
+minio==7.2.20
+
+# Mesures et tests
+psutil==6.1.1
+pytest==8.3.4

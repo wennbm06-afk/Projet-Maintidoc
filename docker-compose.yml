@@ -1,0 +1,30 @@
+# Services du livrable 2. Les mots de passe viennent de .env (non versionné) :
+# docker compose refuse de démarrer s'ils sont absents. Accès limité à ce poste.
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.12.5
+    ports: ["127.0.0.1:6333:6333"]
+    volumes: ["qdrant_data:/qdrant/storage"]
+
+  postgres:   # métadonnées des éléments
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-maintidoc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?definir POSTGRES_PASSWORD dans .env}
+      POSTGRES_DB: ${POSTGRES_DB:-maintidoc}
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+
+  minio:      # images des figures et des pages
+    image: cgr.dev/chainguard/minio@sha256:8cde9032435b9e5c99e2b19a72307e42ee733c8f7e00c918752a146564acae0e
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-maintidoc}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?definir MINIO_SECRET_KEY dans .env}
+    ports: ["127.0.0.1:9000:9000"]
+    volumes: ["minio_data:/data"]
+
+volumes:
+  qdrant_data:
+  postgres_data:
+  minio_data:

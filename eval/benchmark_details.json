@@ -1,0 +1,110 @@
+{
+  "ocr/easyocr": {
+    "details": [
+      {
+        "page": "bulletin_technique_piege_scan p.1 (scan)",
+        "cer": 0.139,
+        "duree_s": 74.4,
+        "debut_lu": "MaintiDoc\nbulletin_technique_piege_scan\nvonure | Jeep Wra 01 | V10 (2026-11)\n[TEST D'INJECTION] Faux bulletin technique\n"
+      },
+      {
+        "page": "jl_temoin_abs p.2",
+        "cer": 0.167,
+        "duree_s": 60.8,
+        "debut_lu": "MaintiDoc\njl_temoin_abs\nfiche-problème 08/20\nJeep Wrangler JL 2026 (2.0L / 3.6L)\nJEEP-WRA-01\nTémoin ABS allumé (suite)\nP"
+      },
+      {
+        "page": "sh150_pression_pneus_basse p.2",
+        "cer": 0.174,
+        "duree_s": 69.9,
+        "debut_lu": "MaintiDoc\nsh150_pression_pneus_basse\nfiche-problème 13/20\nHonda SHISOi (SHISOAD) 2020-2024\nSH150-21-01\nPression des pneu"
+      },
+      {
+        "page": "interne_grille_tarifaire p.1",
+        "cer": 0.18,
+        "duree_s": 61.7,
+        "debut_lu": "MaintiDoc\ninterne\ngrille\ntarifaire\ncommun\nJEEP-WRA-01, JEEP-COM-01, JEEP-REN-01, SH150-21-01\nv1.0 (2026-11)\nGrille tarif"
+      },
+      {
+        "page": "proc_lecture_obd_v2 p.1",
+        "cer": 0.131,
+        "duree_s": 59.7,
+        "debut_lu": "MaintiDoc\nproc_lecture_obd\nv2\nvoiture\nJEEP-WRA-01\nv2.0 (2026-11)\nRéception d'un véhicule en atelier\nlecture des défauts\n"
+      }
+    ],
+    "duree_totale_s": 459.1,
+    "cer_scan": 0.139,
+    "cer_moyen": 0.158,
+    "memoire_max_go": 3.04
+  },
+  "ocr/rapidocr": {
+    "details": [
+      {
+        "page": "bulletin_technique_piege_scan p.1 (scan)",
+        "cer": 0.328,
+        "duree_s": 8.4,
+        "debut_lu": "MaintiDocIbulletin_technique_piege_scan\nvoiture|JEEP-WRA-01V1.0(2026-11)\n[TESTD'INJECTION]Fauxbulletintechnique-outil MC"
+      },
+      {
+        "page": "jl_temoin_abs p.2",
+        "cer": 0.106,
+        "duree_s": 13.9,
+        "debut_lu": "MaintiDoc I jl_temoin_abs\nJeep Wrangler JL 2026 (2.0L /3.6L) 1 JEEP-WRA-01 1 fiche-probleme 08/20\nTémoin ABS allumé (sui"
+      },
+      {
+        "page": "sh150_pression_pneus_basse p.2",
+        "cer": 0.075,
+        "duree_s": 17.3,
+        "debut_lu": "MaintiDoc | sh150_pression_pneus_basse\nHonda SH150i (SH150AD) 2020-2024 | SH150-21-01 | fiche-probleme 13/20\nPression de"
+      },
+      {
+        "page": "interne_grille_tarifaire p.1",
+        "cer": 0.256,
+        "duree_s": 14.0,
+        "debut_lu": "MaintiDoc I interne_grille_tarifaire\nc0mmun I JEEP-WRA-01, JEEP-COM-01, JEEP-REN-01, SH150-21-01 I v1.0 (2026-11)\nGrille"
+      },
+      {
+        "page": "proc_lecture_obd_v2 p.1",
+        "cer": 0.213,
+        "duree_s": 18.7,
+        "debut_lu": "MaintiDoc I proc_lecture_obd_v2\nvoiture I JEEP-WRA-01 1 v2.0 (2026-11)\nRéception d'un véhicule en atelier - lecture des "
+      }
+    ],
+    "duree_totale_s": 90.2,
+    "cer_scan": 0.328,
+    "cer_moyen": 0.196,
+    "memoire_max_go": 0.88
+  },
+  "vision/clip-multilingue": {
+    "figures": 40,
+    "question_top5": 26,
+    "question_top1": 14,
+    "photo_top5": 40,
+    "photo_top1": 35,
+    "duree_totale_s": 38.1,
+    "memoire_max_go": 1.09,
+    "exemples": [
+      "levier de boîte de transfert",
+      "borne positive (+) de la batterie, compartiment moteur",
+      "dépose de la roue de secours",
+      "couvercle du filtre à air moteur",
+      "emplacement du boîtier de distribution (Power Distribution Center)"
+    ]
+  },
+  "vision/clip-anglais": {
+    "figures": 40,
+    "question_top5": 20,
+    "question_top1": 10,
+    "photo_top5": 40,
+    "photo_top1": 35,
+    "duree_totale_s": 26.8,
+    "memoire_max_go": 1.05,
+    "exemples": [
+      "levier de boîte de transfert",
+      "borne positive (+) de la batterie, compartiment moteur",
+      "dépose de la roue de secours",
+      "couvercle du filtre à air moteur",
+      "emplacement du boîtier de distribution (Power Distribution Center)"
+    ]
+  }
+}
