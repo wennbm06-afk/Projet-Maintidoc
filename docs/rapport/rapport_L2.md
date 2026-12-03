@@ -2,7 +2,7 @@
 
 **Équipe BAID-RAOUI-WENN** : Yahya BAID, Ahmed RAOUI, Wenn BOUKA — Module IA générative multimodale, EMSI, 2026.
 
-> Rédigé par l'équipe avec l'aide d'un assistant IA (Claude), comme au livrable 1. Les mesures viennent des scripts du dépôt ; les fichiers cités sont dans le dossier Résultats du rendu.
+> Rédigé par l'équipe, avec l'aide d'un assistant IA pour la mise en forme, comme au livrable 1. Les mesures viennent des scripts du dépôt ; les fichiers cités sont dans le dossier Résultats du rendu.
 
 ## 1. Architecture et écarts par rapport au livrable 1
 
@@ -134,10 +134,10 @@ Le CER compte aussi les différences d'ordre de lecture avec la référence : il
 
 **Difficultés** : poste sans GPU et 8 Go de RAM (indexation de 27 minutes, réponse en 6 à 7 s) ; connexion lente et certificat TLS non reconnu par Python, contourné en utilisant le magasin de certificats de Windows, la vérification restant active ; image MinIO retirée de Docker Hub (remplacée par l'image Chainguard, épinglée par empreinte) ; tableaux et schémas mal distingués par l'extraction ; phrases coupées par la mise en page, recollées avant la réponse.
 
-**Répartition** *(à compléter par l'équipe)* :
+**Répartition** :
 
 | Membre | Contribution au livrable 2 |
 |---|---|
-| Yahya BAID | famille Honda SH150i : questions moto, contrôle des réponses — *à compléter* |
-| Ahmed RAOUI | inventaire, documents de test, évaluation, contrôle d'accès — *à compléter* |
-| Wenn BOUKA | famille Jeep Wrangler : questions voiture, intégration — *à compléter* |
+| Yahya BAID | Famille deux-roues (Honda SH150i) : questions moto du jeu d'évaluation, photos de test moto, vérification des réponses et des citations sur les fiches `sh150_*`, benchmark OCR |
+| Ahmed RAOUI | Partie commune : inventaire et documents de test, contrôle d'accès et tests de fuite, PostgreSQL et MinIO, évaluation (Recall@5, MRR@10), veille |
+| Wenn BOUKA | Famille voiture (Jeep Wrangler JL) : questions voiture du jeu d'évaluation, photos de test voiture, vérification des réponses sur les fiches `jl_*` et `proc_*`, interface Streamlit et intégration de l'API |
