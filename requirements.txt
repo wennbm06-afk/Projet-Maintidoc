@@ -10,6 +10,7 @@ python-multipart==0.0.20
 httpx==0.28.1
 python-dotenv==1.0.1
 PyYAML==6.0.2
+markdown==3.7
 
 # Extraction des PDF et OCR
 PyMuPDF==1.24.14

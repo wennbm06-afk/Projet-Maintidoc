@@ -58,8 +58,8 @@ par défaut `corpus/`.
 | `tfidf` | TF-IDF appris sur le corpus (unigrammes + bigrammes) | descripteur visuel (couleurs, contours) ; figures retrouvées aussi par leur légende | poste sans GPU, disque ou réseau limités : aucun téléchargement |
 
 Pour changer de mode : `MAINTIDOC_ENCODEURS` et un `DATA_DIR` par mode
-(`data/tfidf`, `data/reels`), puis relancer l'ingestion. Mesures disponibles à ce
-jour : mode `tfidf` (`eval/tfidf/`) ; le mode `reels` reste à ingérer et à évaluer.
+(`data/tfidf`, `data/reels`), puis relancer l'ingestion (les collections Qdrant
+sont recréées). Les résultats officiels sont mesurés en mode `reels`.
 Un troisième mode, `hachage`, sert uniquement aux tests automatiques.
 
 ## Commandes
@@ -94,7 +94,9 @@ inconnu : **403**. Question vide : **422**.
   tourne dans le processus, stocké dans `data/qdrant_local/`. Un seul processus
   à la fois : **arrêter l'API avant** `ingest.py`, `evaluer_recherche.py` ou
   `benchmark_outils.py`.
-- **Serveur** : `docker compose up -d`, puis `QDRANT_URL=http://localhost:6333`.
+- **Serveur (cahier des charges)** : `docker compose up -d` lance Qdrant, PostgreSQL
+  (métadonnées) et MinIO (images), puis dans `.env` : `QDRANT_URL`, `POSTGRES_HOST`,
+  `MINIO_ENDPOINT` et des mots de passe choisis par vous (jamais versionnés).
 
 ## Utilisateurs fictifs et contrôle d'accès
 
@@ -131,23 +133,32 @@ devant chaque passage. Les fiches font 2 pages et sont structurées en sections
 courtes : une section correspond à une idée et suffit en général à répondre.
 
 **Écarts au cahier des charges** (justifiés dans le rapport) :
-- mesures actuelles en TF-IDF ; BGE-M3 (`reels`), imposé, reste à mesurer ;
-- PostgreSQL et MinIO reportés à la semaine 6 : métadonnées dans la charge
-  utile Qdrant et `data/elements.jsonl`, fichiers sous `data/`.
+- image MinIO : `minio/minio` n'est plus distribuée publiquement ; image Chainguard
+  épinglée par empreinte dans `docker-compose.yml` ;
+- sans Docker, repli automatique : Qdrant local, métadonnées dans la charge utile,
+  images sous `data/` (laisser `POSTGRES_HOST` et `MINIO_ENDPOINT` vides).
 
 ## Résultats
 
-| Mesure (poste i5-8250U, 8 Go, CPU) | Valeur |
-|---|---|
-| Corpus | 46 documents, 4 types d'éléments (`data/<mode>/index_info.json`) |
-| Ingestion TF-IDF avec EasyOCR | 349 s, dont 326 s d'extraction |
-| OCR, CER moyen sur 5 pages | EasyOCR 15,8 % ; RapidOCR 19,6 % (inclut des écarts d'ordre de lecture) |
-| Texte seul, TF-IDF | Recall@5 = 1,000 ; MRR@10 = 0,892 |
-| Texte + images, TF-IDF | Recall@5 = 0,947 ; MRR@10 = 0,882 |
-| Fuites entre groupes | 0 sur 20 questions x 2 configurations |
+Poste de mesure : Intel i5-8250U, 8 Go de RAM, sans GPU. Mode `reels` (BGE-M3 + CLIP).
 
-Limites : 19 questions évaluées, rédigées à partir des fiches (vocabulaire proche),
-photos simulées à partir des figures indexées. Le TF-IDF est donc avantagé.
+| Mesure | Valeur |
+|---|---|
+| Corpus indexé | 46 documents, 575 éléments (285 passages, 164 tableaux, 40 figures, 86 pages), dont 8 dans l'index de test |
+| Temps d'indexation | 1 599 s : extraction et OCR 264 s, BGE-M3 761 s, CLIP 551 s (`data/reels/index_info.json`) |
+| Révisions des modèles | bge-m3 `5617a9f`, clip-ViT-B-32 `327ab67`, clip-ViT-B-32-multilingual-v1 `58edf8c` |
+| Texte seul | Recall@5 = 1,000 ; MRR@10 = 0,947 |
+| Texte + images (RRF) | Recall@5 = 0,947 ; MRR@10 = 0,815 |
+| Fuites entre groupes | 0 sur 20 questions x 2 configurations ; 28 tests automatiques verts |
+| OCR (benchmark) | EasyOCR retenu : CER 15,8 % contre 19,6 % pour RapidOCR |
+| Texte vers image (benchmark) | CLIP multilingue retenu : 26/40 figures dans le top 5 contre 20/40 pour le CLIP anglais |
+
+Fichiers : `eval/metriques_recherche.json`, `eval/resultats_evaluation.csv`,
+`eval/benchmark_outils.csv`, `eval/captures/`, et la comparaison TF-IDF dans `eval/tfidf/`.
+Analyse et limites : `docs/rapport/rapport_L2.md`. Démonstration : `docs/GUIDE_DEMONSTRATION.md`.
+
+Rendu Classroom : `python scripts/construire_rendu.py --github <URL du dépôt>` produit
+`../L2_MaintiDoc_BAID-RAOUI-WENN.zip` (rapport et veille en PDF, README, Résultats).
 
 ## Arborescence
 

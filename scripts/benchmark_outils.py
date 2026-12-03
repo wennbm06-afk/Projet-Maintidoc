@@ -9,15 +9,14 @@ Mêmes données, même machine, quatre critères (qualité, temps, mémoire, lic
    - qualité : CER (taux d'erreur caractère = distance d'édition / longueur),
      plus bas = meilleur, sur la page scannée et en moyenne sur les 5 pages.
 
-2. Recherche de figures - familles d'encodeurs (src/indexation/encodeurs/)
-   - `reels`   : CLIP ViT-B/32 + encodeur de texte multilingue (si installé) ;
-   - `tfidf`   : légende TF-IDF (question) + descripteur visuel (photo) ;
-   - `hachage` : sac de mots haché + vignette 16 x 16 (référence basse) ;
-   - données : les 40 figures du corpus (index principal) ;
-   - tâche A, question -> figure : requête = description française de la
-     figure tirée de sa légende (« témoin ABS (jaune) », « bouton Start »…) ;
-   - tâche B, photo -> figure : chaque figure dégradée comme une photo
-     (recadrage, rotation, flou, scripts/preparer_photos_eval.py) ;
+2. Encodeur texte-image - deux modèles (même encodeur d'images CLIP ViT-B/32)
+   - `clip-multilingue` : encodeur de texte clip-ViT-B-32-multilingual-v1 ;
+   - `clip-anglais`     : encodeur de texte d'origine de CLIP ;
+   - données : les 40 figures de l'index principal ;
+   - tâche A, question -> figure : description française tirée de la légende
+     (« témoin ABS (jaune) ») comparée à l'IMAGE, jamais à la légende ;
+   - tâche B, photo -> figure : figure dégradée (recadrage, rotation, flou).
+     Elle ne dépend que de l'encodeur d'images : même résultat pour les deux ;
    - qualité : figures attendues retrouvées dans le top 5 (sur 40).
 
 Chaque option tourne dans un sous-processus pour mesurer sa mémoire (RSS
@@ -46,8 +45,7 @@ PAGES_OCR_NATIVES = [("jl_temoin_abs", 2), ("sh150_pression_pneus_basse", 2),
                      ("interne_grille_tarifaire", 1), ("proc_lecture_obd_v2", 1)]
 LICENCES = {
     "easyocr": "Apache-2.0", "rapidocr": "Apache-2.0",
-    "reels": "MIT (CLIP) + Apache-2.0 (encodeur texte multilingue)",
-    "tfidf": "BSD-3 (scikit-learn), code de l'équipe", "hachage": "code de l'équipe",
+    "clip-multilingue": "MIT (CLIP) + Apache-2.0 (encodeur de texte)", "clip-anglais": "MIT",
 }
 
 
@@ -138,10 +136,13 @@ def executer_vision(famille: str, donnees: Path) -> dict:
     import numpy as np  # noqa: PLC0415
     from PIL import Image  # noqa: PLC0415
 
-    os.environ["DATA_DIR"] = str(donnees)  # le TF-IDF relit son vocabulaire ici
     os.environ["HF_HUB_OFFLINE"] = "1"     # CLIP : cache local seulement, jamais de téléchargement
     from scripts.preparer_photos_eval import simuler_photo  # noqa: PLC0415
+    from src import config  # noqa: PLC0415
     from src.indexation.encodeurs import obtenir_encodeurs  # noqa: PLC0415
+
+    if famille == "clip-anglais":
+        config.MODELE_TEXTE_IMAGE = config.MODELE_IMAGE  # encodeur de texte d'origine
 
     figures = [json.loads(l) for l in open(donnees / "elements.jsonl", encoding="utf-8")]
     figures = [e for e in figures if e["type_element"] == "figure" and e["index"] == "principal"]
@@ -159,13 +160,9 @@ def executer_vision(famille: str, donnees: Path) -> dict:
 
     with MemoireMax() as mem:
         debut = time.perf_counter()
-        enc = obtenir_encodeurs(famille)
+        enc = obtenir_encodeurs("reels")  # BGE-M3 n'est pas chargé (chargement paresseux)
         v_images = enc.images(images)
-        if enc.texte_vers_image:  # CLIP : la question est projetée dans l'espace des images
-            matrice_a = enc.textes_vers_images(requetes) @ v_images.T
-        else:                     # sinon : la question est comparée aux légendes
-            legendes = [e["texte_indexe"] if "texte_indexe" in e else e["texte"] for e in figures]
-            matrice_a = enc.textes(requetes) @ enc.textes(legendes).T
+        matrice_a = enc.textes_vers_images(requetes) @ v_images.T
         matrice_b = enc.images(photos) @ v_images.T
         duree = time.perf_counter() - debut
     a5, a1 = top5(matrice_a)
@@ -195,8 +192,10 @@ def main():
     p.add_argument("--un", nargs=2, metavar=("COMPOSANT", "OPTION"), help=argparse.SUPPRESS)
     p.add_argument("--corpus", default=str(config.corpus_dir()))
     p.add_argument("--donnees", default=str(config.data_dir()))
-    p.add_argument("--vision", nargs="*", default=["reels", "tfidf", "hachage"],
-                   help="familles d'encodeurs comparées pour les figures")
+    p.add_argument("--vision", nargs="*", default=["clip-multilingue", "clip-anglais"],
+                   help="encodeurs texte-image comparés")
+    p.add_argument("--sans-ocr", action="store_true",
+                   help="reprend les mesures OCR de eval/benchmark_details.json")
     args = p.parse_args()
 
     if args.un:  # exécution d'une seule option (sous-processus)
@@ -206,9 +205,11 @@ def main():
         print(json.dumps(res, ensure_ascii=False))
         return
 
-    lignes, bruts = [], {}
+    lignes, bruts, details = [], {}, RACINE / "eval" / "benchmark_details.json"
+    anciens = json.loads(details.read_text("utf-8")) if args.sans_ocr else {}
     for option in ("easyocr", "rapidocr"):
-        r = bruts[f"ocr/{option}"] = lancer("ocr", option, args)
+        r = bruts[f"ocr/{option}"] = (anciens[f"ocr/{option}"] if args.sans_ocr
+                                      else lancer("ocr", option, args))
         lignes.append({"composant": "OCR", "option": option, "licence": LICENCES[option],
                        **({"qualite": f"CER scan {r['cer_scan']:.1%} ; CER moyen 5 pages {r['cer_moyen']:.1%}",
                            "temps": f"{r['duree_totale_s']} s pour 5 pages (chargement compris)",
@@ -216,7 +217,7 @@ def main():
                           {"qualite": "non mesuré", "temps": "", "memoire": ""})})
     for option in args.vision:
         r = bruts[f"vision/{option}"] = lancer("vision", option, args)
-        lignes.append({"composant": "Recherche de figures", "option": option,
+        lignes.append({"composant": "Encodeur texte-image", "option": option,
                        "licence": LICENCES[option],
                        **({"qualite": f"question -> figure : {r['question_top5']}/{r['figures']} top 5 "
                                       f"({r['question_top1']} au rang 1) ; photo -> figure : "
