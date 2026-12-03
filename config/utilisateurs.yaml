@@ -1,0 +1,20 @@
+# Utilisateurs fictifs de MaintiDoc (aucun mot de passe, aucun secret ici).
+#
+# - « groupes » : groupes d'accès. Ils doivent correspondre aux valeurs de la
+#   colonne groupe_acces de corpus/inventaire.csv (techniciens_auto,
+#   techniciens_moto, responsables). C'est ce champ qui filtre la recherche.
+# - « famille » : dossier du corpus dont l'utilisateur s'occupe (information
+#   affichée, elle ne donne aucun droit à elle seule).
+utilisateurs:
+  tech_voiture:
+    nom: Wenn
+    famille: famille_1          # voiture : Jeep Wrangler JL 2026
+    groupes: [techniciens_auto]
+  tech_moto:
+    nom: Yahya
+    famille: famille_2          # deux-roues : Honda SH150i 2020-2024
+    groupes: [techniciens_moto]
+  chef_atelier:
+    nom: Ahmed
+    famille: commun             # chef d'atelier : voit aussi les documents internes
+    groupes: [responsables]
