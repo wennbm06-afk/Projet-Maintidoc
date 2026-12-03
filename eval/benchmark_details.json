@@ -74,5 +74,37 @@
     "cer_scan": 0.328,
     "cer_moyen": 0.196,
     "memoire_max_go": 0.88
+  },
+  "vision/clip-multilingue": {
+    "figures": 40,
+    "question_top5": 26,
+    "question_top1": 14,
+    "photo_top5": 40,
+    "photo_top1": 35,
+    "duree_totale_s": 38.1,
+    "memoire_max_go": 1.09,
+    "exemples": [
+      "levier de boîte de transfert",
+      "borne positive (+) de la batterie, compartiment moteur",
+      "dépose de la roue de secours",
+      "couvercle du filtre à air moteur",
+      "emplacement du boîtier de distribution (Power Distribution Center)"
+    ]
+  },
+  "vision/clip-anglais": {
+    "figures": 40,
+    "question_top5": 20,
+    "question_top1": 10,
+    "photo_top5": 40,
+    "photo_top1": 35,
+    "duree_totale_s": 26.8,
+    "memoire_max_go": 1.05,
+    "exemples": [
+      "levier de boîte de transfert",
+      "borne positive (+) de la batterie, compartiment moteur",
+      "dépose de la roue de secours",
+      "couvercle du filtre à air moteur",
+      "emplacement du boîtier de distribution (Power Distribution Center)"
+    ]
   }
 }

@@ -36,6 +36,7 @@ class EncodeursReels(Encodeurs):
     nom = "reels"
     texte_vers_image = True
     dim_image = 512  # espace CLIP ViT-B/32
+    seuil_abstention = 0.52  # observé : utile >= 0,567 ; hors corpus ou interdit <= 0,477
 
     dim_texte = 1024  # BGE-M3, vecteur dense
 
