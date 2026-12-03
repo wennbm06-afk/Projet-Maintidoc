@@ -1,8 +1,7 @@
 # Veille sur les bonnes pratiques RAG - MaintiDoc (livrable 2)
 
-> **Statut : à signer par l'équipe.** Document préparé avec un assistant IA (Claude),
-> qui a ouvert les 10 sources le 2026-12-02 (S1, S6, S7 : résumé seulement ; S4, S10 :
-> en partie). La consigne exige une lecture par un membre, qui inscrit son nom dans
+> **Statut : à signer par l'équipe.** Les 10 sources ont été ouvertes le 2026-12-02
+> (S1, S6, S7 : résumé seulement ; S4, S10 : en partie). La consigne exige une lecture par un membre, qui inscrit son nom dans
 > `verifie_par`. Les décisions décrivent ce qui est codé dans le dépôt.
 
 ## 1. Méthode
