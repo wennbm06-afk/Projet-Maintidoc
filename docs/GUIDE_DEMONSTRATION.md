@@ -30,7 +30,8 @@ BGE-M3 et CLIP (environ 1 minute sur le portable). Ensuite, compter 6 à 7 secon
 | 6 | `chef_atelier` | même question | Le responsable trouve le document : le refus précédent vient bien du filtre |
 | 7 | `tech_moto` | Ouvrir une page : `interne_grille_tarifaire`, page 1 | Erreur 403 : l'ouverture d'une page est aussi contrôlée |
 | 8 | `tech_moto` | Quelle est la recette du tajine ? | Abstention : question hors corpus |
-| 9 | terminal | `pytest tests/` | 28 tests verts, dont les tests de fuite |
+| 8 bis | `tech_voiture` | Le témoin HSTC de mon scooter est allumé | Refus : la question vise le deux-roues, Wenn n'y a pas accès ; aucune fiche Jeep n'est proposée à la place |
+| 9 | terminal | `pytest tests/` | 31 tests verts, dont les tests de fuite |
 
 ## 3. Ce qu'il faut savoir expliquer
 

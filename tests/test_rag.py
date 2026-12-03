@@ -112,6 +112,25 @@ def test_titre_jamais_renvoye_comme_reponse():
     assert [p["texte"] for p in r["phrases"]] == ["Contrôler le frein à chaque entretien."]
 
 
+def test_question_moto_posee_par_le_technicien_voiture():
+    """Wenn (voiture) ne doit pas recevoir une fiche Jeep pour une question Honda."""
+    data = chercher("Le voyant d'injection PGM-FI de mon scooter clignote", "tech_voiture")
+    assert "deux-roues" in data["reponse"] and data["citations"] == []
+    assert all(r["document_id"].startswith(("jl_", "proc_")) for r in data["resultats"])
+
+
+def test_question_moto_posee_par_le_technicien_moto():
+    data = chercher("Le voyant d'injection PGM-FI de mon scooter clignote", "tech_moto")
+    assert data["citations"] and all(c["document_id"].startswith("sh150_") for c in data["citations"])
+
+
+def test_familles_citees():
+    from src.recherche.famille import familles_citees
+    assert familles_citees("Témoin HSTC sur mon SH150i") == {"deux_roues"}
+    assert familles_citees("Témoin ABS allumé") == set()   # ABS existe sur les deux
+    assert familles_citees("Boîte de transfert du Wrangler") == {"voiture"}
+
+
 # --- Encodeur TF-IDF et descripteur visuel ----------------------------------------
 
 def test_tokenisation_tfidf_normalise_accents_et_mots_vides():

@@ -149,7 +149,7 @@ Poste de mesure : Intel i5-8250U, 8 Go de RAM, sans GPU. Mode `reels` (BGE-M3 + 
 | Révisions des modèles | bge-m3 `5617a9f`, clip-ViT-B-32 `327ab67`, clip-ViT-B-32-multilingual-v1 `58edf8c` |
 | Texte seul | Recall@5 = 1,000 ; MRR@10 = 0,947 |
 | Texte + images (RRF) | Recall@5 = 0,947 ; MRR@10 = 0,815 |
-| Fuites entre groupes | 0 sur 20 questions x 2 configurations ; 28 tests automatiques verts |
+| Fuites entre groupes | 0 sur 20 questions x 2 configurations ; 31 tests automatiques verts |
 | OCR (benchmark) | EasyOCR retenu : CER 15,8 % contre 19,6 % pour RapidOCR |
 | Texte vers image (benchmark) | CLIP multilingue retenu : 26/40 figures dans le top 5 contre 20/40 pour le CLIP anglais |
 

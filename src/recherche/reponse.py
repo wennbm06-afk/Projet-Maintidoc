@@ -8,7 +8,9 @@ Livrable 2 : réponse EXTRACTIVE, sans modèle génératif.
    garde les MAX_PHRASES lignes les plus proches (cosinus), toutes différentes.
 4. Chaque phrase est suivie de sa citation [document_id, page] : la réponse
    ne contient que du texte réellement présent dans une source autorisée.
-5. Abstention : si le meilleur passage est sous le seuil de similarité de
+5. Autre véhicule : si la question nomme un véhicule (Honda, scooter, Jeep…) absent
+   de tous les résultats autorisés, pas de réponse (voir famille.py).
+   Abstention : si le meilleur passage est sous le seuil de similarité de
    l'encodeur (`seuil_abstention`) et qu'aucune photo n'est fournie, le système
    répond qu'il ne sait pas. Le seuil est une heuristique propre à chaque encodeur.
 6. Avertissements : sources contradictoires (usage_test = contradictoire),
@@ -20,6 +22,8 @@ Qwen2.5-VL (extraits + figures) ; les citations resteront celles des sources.
 import re
 
 import numpy as np
+
+from src.recherche.famille import NOMS, famille_hors_resultats
 
 MAX_PHRASES = 3
 MAX_SOURCES = 8       # passages et tableaux examinés
@@ -97,6 +101,12 @@ def generer_reponse(question: str, utilisateur: dict, resultats: list[dict],
     `score_texte` : cosinus du meilleur passage, comparé au seuil d'abstention.
     `passages` : passages où chercher les phrases (défaut : les résultats affichés).
     """
+    autre_vehicule = famille_hors_resultats(question, resultats)
+    if autre_vehicule:
+        return {"texte": (f"Bonjour {utilisateur['nom']}, votre question porte sur "
+                          f"{NOMS[autre_vehicule]}, mais aucun document de ce véhicule n'est "
+                          "accessible avec vos droits. Je ne réponds pas avec la fiche d'un autre véhicule."),
+                "citations": [], "avertissements": [], "phrases": []}
     hors_corpus = (not avec_photo and score_texte is not None
                    and score_texte < encodeurs.seuil_abstention)
     if not resultats or hors_corpus:
